@@ -1,10 +1,10 @@
-# Bright Spell | Insurance: demo API
+# Keel Insurance: demo API
 
-The API behind the Bright Spell quote-to-purchase prototype. It simulates the three services a real insurance
+The API behind the Keel Insurance quote-to-purchase prototype. It simulates the three services a real insurance
 journey depends on: a **rating engine** that prices a quote, a **payment provider** that takes the first monthly
-payment, and **policy issue**. The web app is in the `bright-spell-insurance-frontend` repository.
+payment, and **policy issue**. The web app is in [`../frontend`](../frontend).
 
-It is a simulation: Bright Spell is a fictional insurer, prices come from a fixed table, no card is ever charged and no
+It is a simulation: Keel is a fictional insurer, prices come from a fixed table, no card is ever charged and no
 cover is created. What it does model faithfully is the behaviour a real journey has to cope with: slow responses,
 failures, retries, double clicks, declined cards and prices that change underneath the customer.
 
@@ -20,6 +20,8 @@ npm run dev      # http://localhost:4100, restarts on changes
 ```
 
 Check it's up:
+
+It was first built for Bright Spell, the project's first iteration, and still reports that service name:
 
 ```bash
 curl http://localhost:4100/health
