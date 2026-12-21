@@ -31,7 +31,23 @@ export const MONTHLY_PRICE_PENCE_BY_EMPLOYEES: Readonly<Record<number, number>> 
   4: 82_00,
 };
 
-export const PRICEABLE_EMPLOYEE_COUNTS = Object.keys(MONTHLY_PRICE_PENCE_BY_EMPLOYEES).map(Number);
+/** Insurance premium tax, included in every monthly price. */
+export const IPT_RATE = 0.12;
+
+export type PriceBreakdown = { publicLiabilityPence: number; equipmentPence: number; iptPence: number };
+
+/**
+ * Where each monthly price goes. Each row adds up to its monthly price exactly, and IPT is 12% of
+ * the two covers, rounded to the penny.
+ *
+ * £82 is the brief's own split. £65 keeps the same equipment price and tax rate: only public
+ * liability changes with the number of employees, which is what the price-change note tells the
+ * customer ("more people at work means more chance of an accident").
+ */
+export const PRICE_BREAKDOWN_PENCE_BY_EMPLOYEES: Readonly<Record<number, PriceBreakdown>> = {
+  2: { publicLiabilityPence: 34_23, equipmentPence: 23_81, iptPence: 6_96 },
+  4: { publicLiabilityPence: 49_40, equipmentPence: 23_81, iptPence: 8_79 },
+};
 
 /**
  * A valid whole number we have no instant price for. A real insurer would refer it to a person,
@@ -74,4 +90,8 @@ export const PREMISES_OPTIONS = [
 
 export function priceForEmployees(employees: number): number | undefined {
   return MONTHLY_PRICE_PENCE_BY_EMPLOYEES[employees];
+}
+
+export function priceBreakdownFor(employees: number): PriceBreakdown | undefined {
+  return PRICE_BREAKDOWN_PENCE_BY_EMPLOYEES[employees];
 }

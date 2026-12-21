@@ -1,0 +1,320 @@
+@import 'tailwindcss';
+
+/* dark: only under data-theme="dark" on <html>, which nothing sets yet. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------------- Keel design tokens ----------------
+ * The Keel Insurance palette. New components use these (through the Tailwind names below),
+ * never raw colour values. Values match the reference designs in keel-designs/source. */
+:root {
+  --keel-blue: #1d4ed8; /* Primary buttons, links, focus, progress */
+  --keel-blue-hover: #1e40af; /* Button hover */
+  --navy: #0b1f3a; /* Navy cards */
+  --navy-glow: #1a3a72; /* Corner of the navy radial gradient */
+  --harbour: #eff6ff; /* Tints, selected options */
+  --ink: #0f172a; /* Body text */
+  --slate: #475569; /* Secondary text */
+  --muted: #64748b; /* Hints, footer */
+  --line: #e2e8f0; /* Borders */
+  --field: #cbd5e1; /* Input borders */
+  --steady: #15803d; /* Success */
+  --amber: #b45309; /* Price changed, attention */
+  --alert: #b91c1c; /* Errors, "Not covered" */
+
+  /* Supporting shades, all taken from the reference designs. */
+  --navy-label: #93c5fd; /* Labels on navy */
+  --navy-text: #bfdbfe; /* Secondary text on navy; also the waterline track */
+  --navy-soft: #dbeafe; /* "a month" beside a price on navy */
+  --equipment: #60a5fa; /* Business equipment in the price breakdown */
+  --tick-border: #94a3b8; /* Unticked tick box; field hover */
+  --note-text: #334155; /* Text in notes and trust lists */
+  --steady-tint: #dcfce7;
+  --steady-soft: #f0fdf4;
+  --steady-line: #bbf7d0;
+  --alert-tint: #fee2e2;
+  --amber-soft: #fffbeb;
+  --amber-line: #fde68a;
+  --amber-text: #78350f;
+  --doc-hover: #93c5fd;
+
+  --elev-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.1);
+  --elev-navy: 0 24px 48px -20px rgb(11 31 58 / 0.55);
+  --elev-cta: 0 8px 20px -6px rgb(29 78 216 / 0.55);
+  --navy-gradient: radial-gradient(120% 140% at 100% 0%, var(--navy-glow) 0%, var(--navy) 65%);
+
+  --page-base: #f8fafc;
+  --page-bg: linear-gradient(180deg, var(--harbour) 0, var(--page-base) 420px);
+  --focus-ring: 0 0 0 4px rgb(29 78 216 / 0.15);
+
+  /* Surfaces and the colours that sit on them, named so dark mode can swap them. */
+  --surface: #ffffff; /* Cards, dialogs, the top bar */
+  --surface-muted: #f1f5f9; /* Quiet tiles inside a card */
+  --field-bg: #ffffff; /* Text inputs and choice tiles */
+  --on-blue: #ffffff; /* Text and ticks on a Keel Blue fill */
+  --wordmark: #0b1f3a; /* "INSURANCE" in the logo */
+  --alert-soft: #fef2f2; /* Error box fill */
+  --alert-line: #fecaca; /* Error box border */
+  --steady-text: #14532d; /* Text in a success box */
+  --selection: #dbeafe;
+  color-scheme: light;
+
+  /* Inter is the only UI font. */
+  --font-ui: var(--font-inter), system-ui, sans-serif;
+
+  /* "Insurance" in the logo, and nothing else. */
+  --font-logo-serif: 'Times New Roman', Times, var(--font-tinos), Tinos, serif;
+}
+
+/* Tailwind names for the theme tokens. Components use these, never raw colours. */
+@theme inline {
+  /* Keel */
+  --color-keel-blue: var(--keel-blue);
+  --color-keel-blue-hover: var(--keel-blue-hover);
+  --color-navy: var(--navy);
+  --color-navy-glow: var(--navy-glow);
+  --color-harbour: var(--harbour);
+  --color-slate: var(--slate);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-steady: var(--steady);
+  --color-amber: var(--amber);
+  --color-alert: var(--alert);
+  --color-navy-label: var(--navy-label);
+  --color-navy-text: var(--navy-text);
+  --color-navy-soft: var(--navy-soft);
+  --color-equipment: var(--equipment);
+  --color-tick-border: var(--tick-border);
+  --color-note-text: var(--note-text);
+  --color-steady-tint: var(--steady-tint);
+  --color-steady-soft: var(--steady-soft);
+  --color-steady-line: var(--steady-line);
+  --color-alert-tint: var(--alert-tint);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-line: var(--amber-line);
+  --color-amber-text: var(--amber-text);
+  --color-doc-hover: var(--doc-hover);
+  --color-page: var(--page-base);
+  --shadow-card: var(--elev-card);
+  --shadow-navy: var(--elev-navy);
+  --shadow-cta: var(--elev-cta);
+  --shadow-focus: var(--focus-ring);
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-logo-serif);
+
+  --color-ink: var(--ink);
+  --color-field: var(--field);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-field-bg: var(--field-bg);
+  --color-on-blue: var(--on-blue);
+  --color-wordmark: var(--wordmark);
+  --color-alert-soft: var(--alert-soft);
+  --color-alert-line: var(--alert-line);
+  --color-steady-text: var(--steady-text);
+}
+
+@layer base {
+  html {
+    color: var(--ink);
+    background: var(--page-base);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.55;
+    min-height: 100dvh;
+    background: var(--page-bg);
+    background-color: var(--page-base);
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* A visible, consistent focus ring on every interactive element, in Keel Blue. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--keel-blue);
+    outline-offset: 2px;
+  }
+  /* Headings receive focus after navigation, for screen readers; no ring needed there. */
+  :where(h1, h2)[tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  ::selection {
+    background: var(--selection);
+    color: var(--ink);
+  }
+  /* Money and dates line up in columns. */
+  :where(time, data) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The quote-generation progress line */
+@keyframes press {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.press-line {
+  animation: press 1.4s ease-in-out infinite;
+}
+
+/* The waterline boat rocks gently at anchor */
+@keyframes waterline-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(-1.5px) rotate(2.5deg);
+  }
+}
+
+/* The navy cards' waves slide by one whole wave (400 units), so the loop has no seam */
+@keyframes waves-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-400px);
+  }
+}
+
+/* Calm motion only: respect the reader's setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .press-line {
+    animation: none;
+    transform: none;
+    width: 100% !important;
+    opacity: 0.4;
+  }
+}
+
+/* Before a start-over the page fades out, so the reset happens while nothing is showing. */
+main[data-leaving] {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+/* Printing (and "Save as PDF"): the confirmation page becomes a plain policy document. */
+@page {
+  size: A4;
+  margin: 14mm 16mm 16mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white !important;
+    color: var(--ink);
+    /* Keep the brand colours (the Keel mark's blue tile): browsers drop backgrounds when
+       printing unless told otherwise. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Card shadows are for the screen; on paper they print as grey smudges. */
+  *,
+  *::before,
+  *::after {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  .policy-document {
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .policy-document p {
+    max-width: none;
+  }
+  .doc-section {
+    break-inside: avoid;
+  }
+  .doc-heading {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 11.5pt;
+    line-height: 1.2;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--ink);
+  }
+  /* The key facts: a ruled box of label over value, two to a row. */
+  .doc-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--ink);
+  }
+  .doc-facts > div {
+    padding: 0.3rem 0.55rem 0.35rem;
+  }
+  .doc-facts > div:nth-child(odd) {
+    border-right: 1px solid var(--ink);
+  }
+  .doc-facts > div:nth-child(n + 3) {
+    border-top: 1px solid var(--ink);
+  }
+  .doc-facts dt,
+  .doc-table thead th {
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+  .doc-facts dd {
+    font-weight: 600;
+  }
+  /* Label and value rows, ruled like a form. */
+  .doc-rows > div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding-block: 0.22rem;
+    border-bottom: 0.5px solid var(--field);
+  }
+  .doc-rows dt {
+    color: var(--slate);
+  }
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .doc-table th,
+  .doc-table td {
+    text-align: left;
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    border-bottom: 0.5px solid var(--field);
+    vertical-align: top;
+  }
+  .doc-table thead th {
+    border-bottom: 1px solid var(--ink);
+  }
+  .doc-table tbody th {
+    font-weight: 600;
+  }
+}
