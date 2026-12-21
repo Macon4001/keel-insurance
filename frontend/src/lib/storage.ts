@@ -1,15 +1,15 @@
 /**
- * Every key the app saves in the browser, under one name: bright-spell. Keys from before the
- * brand was renamed (bright-spells-…) are read once so nobody loses a saved journey, then removed.
+ * Every key the app saves in the browser, under one name: keel. Keys from before the rebrand
+ * (bright-spell-…) are read once so nobody loses a saved journey, then removed.
  */
 export const STORAGE_KEYS = {
-  journey: 'bright-spell-journey-v1',
-  demo: 'bright-spell-demo-v1',
+  journey: 'keel-journey-v1',
+  demo: 'keel-demo-v1',
 } as const;
 
 const LEGACY_KEYS: Record<keyof typeof STORAGE_KEYS, string> = {
-  journey: 'bright-spells-journey-v1',
-  demo: 'bright-spells-demo-v1',
+  journey: 'bright-spell-journey-v1',
+  demo: 'bright-spell-demo-v1',
 };
 
 /** Read a saved value, falling back to (and moving over) its pre-rename copy. */

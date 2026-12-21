@@ -16,6 +16,25 @@ export { JOURNEY_STORAGE_KEY } from './store';
 /** Timestamps use the demo's fixed "today" with the real time of day. */
 const demoNow = () => `${TODAY}T${new Date().toISOString().slice(11)}`;
 
+/**
+ * A recalculation stays on screen for at least this long, so the customer sees that the price is
+ * being worked out again (and the failure, if it fails) instead of a flicker.
+ */
+const MIN_RECALC_MS = 1800;
+
+/** Settles like `work`, but never sooner than `ms`. */
+async function atLeast<T>(ms: number, work: Promise<T>): Promise<T> {
+  const minimum = new Promise((resolve) => setTimeout(resolve, ms));
+  try {
+    const value = await work;
+    await minimum;
+    return value;
+  } catch (err) {
+    await minimum;
+    throw err;
+  }
+}
+
 const messageFrom = (err: unknown, fallback: string) => (err instanceof ServiceError ? err.message : fallback);
 
 type Ops = {
@@ -98,9 +117,10 @@ export function JourneyProvider({ children, fallback }: { children: React.ReactN
       inFlight.current.recalc = true;
       try {
         const answers = ratingAnswers({ ...s.answers, employees: employeesRaw });
-        const result = await recalculateQuote(q.id, q.version, q.monthlyPence, answers, {
-          fail: demo.consume('recalc'),
-        });
+        const result = await atLeast(
+          MIN_RECALC_MS,
+          recalculateQuote(q.id, q.version, q.monthlyPence, answers, { fail: demo.consume('recalc') }),
+        );
         act({
           type: 'RECALC_SUCCEEDED',
           quoteId: q.id,
@@ -108,6 +128,7 @@ export function JourneyProvider({ children, fallback }: { children: React.ReactN
           employees: result.employees,
           monthlyPence: result.monthlyPence,
           previousMonthlyPence: result.previousMonthlyPence ?? q.monthlyPence,
+          at: demoNow(),
         });
       } catch (err) {
         act({

@@ -1,7 +1,7 @@
-import { COVER, PREMISES_OPTIONS, CHECKOUT } from '@/data/fixtures';
+import { COVER, PREMISES_OPTIONS, CHECKOUT, TODAY } from '@/data/fixtures';
 import { coverEndFor, formatDate, formatMoney } from '@/lib/format';
 import { acceptanceIsCurrent } from './reducer';
-import { employeesError, isSectionComplete, parseMoneyToPence } from './schemas';
+import { isSectionComplete, parseMoneyToPence } from './schemas';
 import { INITIAL_JOURNEY, type AnswersDraft, type Journey, type SectionId, type StepId } from './types';
 
 export { acceptanceIsCurrent };
@@ -16,14 +16,10 @@ export const STEP_PATHS: Record<StepId, string> = {
   summary: '/quote/summary',
   generating: '/quote/generating',
   review: '/quote/review',
-  accept: '/buy/accept',
   checkout: '/buy/checkout',
   confirmation: '/buy/confirmation',
+  policy: '/policy',
 };
-
-export function parsedEmployees(answers: AnswersDraft): number | undefined {
-  return employeesError(answers.employees) ? undefined : Number(answers.employees.trim());
-}
 
 /** The answers the rating API needs, parsed. Only call once the questionnaire is complete. */
 export function ratingAnswers(answers: AnswersDraft) {
@@ -80,7 +76,8 @@ export function nextUnfinishedStep(j: Journey): StepId {
 
 /** Can the customer open this step right now? If not, we send them to nextUnfinishedStep. */
 export function isStepReachable(j: Journey, step: StepId): boolean {
-  if (j.policy) return step === 'confirmation';
+  // Once bought, only the confirmation and the policy dashboard remain.
+  if (j.policy) return step === 'confirmation' || step === 'policy';
   if (j.payment?.status === 'succeeded') return step === 'checkout';
   // Once priced (or while pricing), answers change only through the edit panel on the review page.
   const locked = hasPricedQuote(j) || j.quote?.status === 'generating';
@@ -100,11 +97,10 @@ export function isStepReachable(j: Journey, step: StepId): boolean {
       return !!j.quote && (j.quote.status === 'generating' || j.quote.status === 'failed');
     case 'review':
       return priced;
-    case 'accept':
-      return priced;
     case 'checkout':
       return canCheckout(j);
     case 'confirmation':
+    case 'policy':
       return false;
   }
 }
@@ -150,6 +146,26 @@ export function serializeJourney(j: Journey): string {
 
 /* ---------- Read models: one source of answers, shown the same way everywhere (rule 1) ---------- */
 
+/**
+ * The trade in a couple of words, for the "quote so far" card: the customer's own description up
+ * to the first comma or "selling", "serving" and the like. "Retail bakery selling bread, cakes and
+ * pastries" → "Retail bakery".
+ */
+export function tradeLabel(activity: string): string {
+  const short = activity.trim().split(/,|\s+(?:selling|serving|making|offering|providing|doing|with|for)\s+/i)[0].trim();
+  return short ? short[0].toUpperCase() + short.slice(1) : '';
+}
+
+/**
+ * The quote's reference for the customer, such as "KQ-2026-0417": the year, then four digits
+ * taken from the quote's id, so the same quote always shows the same reference.
+ */
+export function quoteReference(quoteId: string): string {
+  const hex = quoteId.replace(/[^0-9a-f]/gi, '').slice(-8) || '0';
+  const digits = (parseInt(hex, 16) % 10_000).toString().padStart(4, '0');
+  return `KQ-${TODAY.slice(0, 4)}-${digits}`;
+}
+
 export function premisesLabel(value: string): string {
   const option = PREMISES_OPTIONS.find((o) => o.value === value);
   return option ? `${option.label}, ${option.hint.toLowerCase()}` : 'Not answered';
@@ -177,7 +193,7 @@ export function answerSummary(answers: AnswersDraft): SummarySection[] {
         },
         { label: 'Contact', value: [answers.contactName, answers.email].filter(Boolean).join(', ') || 'Not answered' },
         { label: 'Trading since', value: answers.tradingSince || 'Not answered' },
-        { label: 'Yearly turnover', value: turnover !== undefined ? formatMoney(turnover) : 'Not answered' },
+        { label: 'Annual turnover', value: turnover !== undefined ? formatMoney(turnover) : 'Not answered' },
       ],
     },
     {
@@ -187,7 +203,7 @@ export function answerSummary(answers: AnswersDraft): SummarySection[] {
         {
           label: 'Cover',
           value:
-            [answers.coverPublicLiability && 'Public liability', answers.coverEquipment && 'Business equipment']
+            [answers.coverPublicLiability && 'Public liability', answers.coverEquipment && 'business equipment']
               .filter(Boolean)
               .join(' and ') || 'Not answered',
         },
@@ -215,12 +231,23 @@ export function coverDates(answers: AnswersDraft) {
   return { start, end: coverEndFor(start) };
 }
 
-/** "Your price went up £17 because you now have 4 employees. Your cover hasn't changed." */
-export function priceChangeExplanation(j: Journey): string | undefined {
+/**
+ * The amber note under the price after a change of employees: what moved, by how much, and why.
+ * "Up £17 from your last quote." + "You changed employees from 2 to 4. More people at work means
+ * more chance of an accident, so public liability costs more. Your cover hasn't changed."
+ */
+export function priceChangeReason(j: Journey): { headline: string; detail: string } | undefined {
   const q = j.quote;
   if (!q || q.status !== 'ready' || q.previousMonthlyPence === undefined || q.monthlyPence === undefined) return undefined;
   const diff = q.monthlyPence - q.previousMonthlyPence;
-  if (diff === 0) return `Your price hasn't changed. Your cover hasn't changed either.`;
-  const direction = diff > 0 ? 'up' : 'down';
-  return `Your price went ${direction} ${formatMoney(Math.abs(diff))} because you now have ${q.employees} employees. Your cover hasn't changed.`;
+  const changed = q.previousEmployees !== undefined ? `You changed employees from ${q.previousEmployees} to ${q.employees}.` : '';
+  if (diff === 0) return { headline: 'Your price hasn’t changed.', detail: `${changed} Your cover hasn't changed either.`.trim() };
+  const up = diff > 0;
+  const why = up
+    ? 'More people at work means more chance of an accident, so public liability costs more.'
+    : 'Fewer people at work means less chance of an accident, so public liability costs less.';
+  return {
+    headline: `${up ? 'Up' : 'Down'} ${formatMoney(Math.abs(diff))} from your last quote.`,
+    detail: `${changed} ${why} Your cover hasn't changed.`.trim(),
+  };
 }

@@ -35,6 +35,7 @@ export const EMPTY_ANSWERS: AnswersDraft = {
   email: '',
   tradingSince: '',
   turnover: '',
+  // Nothing is chosen for the customer: they tick the cover they want.
   coverPublicLiability: false,
   coverEquipment: false,
   premises: '',
@@ -51,9 +52,9 @@ export type StepId =
   | 'summary'
   | 'generating'
   | 'review'
-  | 'accept'
   | 'checkout'
-  | 'confirmation';
+  | 'confirmation'
+  | 'policy';
 
 export type QuoteStatus = 'generating' | 'ready' | 'failed' | 'stale' | 'recalculating';
 
@@ -69,6 +70,8 @@ export type Quote = {
   /** The price before the latest recalculation, to show what changed. */
   previousMonthlyPence?: number;
   previousEmployees?: number;
+  /** When the latest recalculation finished. Unset until the price has been recalculated. */
+  updatedAt?: string;
   status: QuoteStatus;
   error?: string;
   /** True when the server said it can't price these answers at all. */

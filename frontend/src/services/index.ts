@@ -1,5 +1,5 @@
 /**
- * The services the journey depends on. Today they call the Bright Spell demo API (backend/),
+ * The services the journey depends on. Today they call the Keel demo API (backend/),
  * which simulates rating, payment and policy issue. Swapping in real providers means
  * re-implementing these four functions; nothing in the UI needs to change.
  */
@@ -67,7 +67,7 @@ async function post<T>(path: string, body: unknown, failKind?: FailKind): Promis
   } catch {
     throw new ServiceError(
       'NETWORK',
-      "We couldn't reach Bright Spell just now. Check your connection and try again. Nothing you entered has been lost.",
+      "We couldn't reach Keel just now. Check your connection and try again. Nothing you entered has been lost.",
     );
   } finally {
     clearTimeout(timer);

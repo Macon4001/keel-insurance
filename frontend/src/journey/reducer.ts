@@ -14,6 +14,7 @@ export type JourneyAction =
       employees: number;
       monthlyPence: number;
       previousMonthlyPence: number;
+      at: string;
     }
   | { type: 'RECALC_FAILED'; quoteId: string; error: string }
   | { type: 'ACCEPT'; at: string }
@@ -118,6 +119,7 @@ export function journeyReducer(state: Journey, action: JourneyAction): Journey {
           employees: action.employees,
           previousMonthlyPence: action.previousMonthlyPence,
           monthlyPence: action.monthlyPence,
+          updatedAt: action.at,
           status: 'ready',
           error: undefined,
         },
