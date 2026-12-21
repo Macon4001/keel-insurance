@@ -77,8 +77,8 @@ The story the prototype tells: **Willow Bakery** in Bristol quotes with 2 employ
 
 <img src="docs/screenshots/11-policy-dark.jpg" alt="The policy dashboard in dark mode" width="75%" />
 
-Dark mode follows the device setting. The sun and moon button in the top bar overrides it, and choosing the device's
-own setting again clears the override. The printed policy schedule is always light.
+The site opens in light mode, whatever the device setting. The sun and moon button in the top bar switches to dark, and
+the choice is remembered. The printed policy schedule is always light.
 
 ## Running it
 

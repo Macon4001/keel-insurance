@@ -48,5 +48,6 @@ desktop and mobile.
   `?fail=quote`, `?fail=recalc` or `?fail=payment` on any URL (comma-separate several).
 - **Dates:** the quote and purchase happen on a fixed "today" of 7 December 2026. The policy dashboard counts cover
   days from the real date, never earlier than that.
-- **Dark mode** follows the device setting. The sun and moon button in the top bar overrides it.
+- **Dark mode:** the site opens in light mode. The sun and moon button in the top bar switches to dark, and the
+  choice is remembered.
 - **Start over:** add `?reset=1` to any URL.
