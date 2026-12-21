@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* dark: only under data-theme="dark" on <html>, which nothing sets yet. */
+/* dark: follows data-theme on <html>, which the head script sets (device setting or saved choice). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ---------------- Keel design tokens ----------------
@@ -63,6 +63,59 @@
 
   /* "Insurance" in the logo, and nothing else. */
   --font-logo-serif: 'Times New Roman', Times, var(--font-tinos), Tinos, serif;
+}
+
+/*
+ * Dark mode follows the device setting unless the top-bar switch saved a choice (see
+ * components/keel/theme.ts). Every colour above has a dark twin here: deep navy pages,
+ * slightly lifted navy surfaces, light text, and a brighter Keel Blue that reads as link text and
+ * carries Deep Navy text as a button fill. Screen only, so the printed policy schedule stays light.
+ */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --keel-blue: #5b9cf8;
+    --keel-blue-hover: #7db2fa;
+    --navy: #0e2547;
+    --navy-glow: #1f4b8f;
+    --harbour: #132a4d;
+    --ink: #e6edf7;
+    --slate: #a9b7cc;
+    --muted: #8d9db5;
+    --line: #1f3150;
+    --field: #334a6e;
+    --steady: #4ade80;
+    --amber: #fbbf24;
+    --alert: #f87171;
+
+    --tick-border: #5f7799;
+    --note-text: #c3cfdf;
+    --steady-tint: #14361f;
+    --steady-soft: #0f2a1d;
+    --steady-line: #1f5133;
+    --alert-tint: #3a1518;
+    --amber-soft: #2a1f0b;
+    --amber-line: #6b4a12;
+    --amber-text: #fcd9a0;
+    --doc-hover: #3d6db3;
+
+    --surface: #0f1d33;
+    --surface-muted: #16253f;
+    --field-bg: #0b1830;
+    --on-blue: #0b1f3a;
+    --wordmark: #c9d6ea;
+    --alert-soft: #2a1316;
+    --alert-line: #6b2328;
+    --steady-text: #bbf7d0;
+    --selection: #1e3a8a;
+
+    --elev-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -12px rgb(0 0 0 / 0.55);
+    --elev-navy: 0 24px 48px -20px rgb(0 0 0 / 0.7);
+    --elev-cta: 0 8px 20px -6px rgb(91 156 248 / 0.35);
+    --page-base: #0a1628;
+    --page-bg: linear-gradient(180deg, #0d1f3d 0, var(--page-base) 420px);
+    --focus-ring: 0 0 0 4px rgb(91 156 248 / 0.3);
+  }
 }
 
 /* Tailwind names for the theme tokens. Components use these, never raw colours. */
