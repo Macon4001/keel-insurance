@@ -11,14 +11,12 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write src",
-    "sky:render": "node --experimental-strip-types --no-warnings scripts/render-sky.ts",
     "icons:render": "node --experimental-strip-types --no-warnings scripts/render-icons.ts"
   },
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -27,7 +25,6 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.187.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "prettier": "^3.10.3",
