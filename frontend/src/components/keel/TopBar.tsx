@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { LockIcon } from './icons';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 
 /**
  * The white bar at the top of every page: the logo on the left, and a slot on the right for
- * <ProgressSaved />, <SecureCheckout />, <HelpMenu /> or the account nav.
+ * <ProgressSaved />, <SecureCheckout />, <HelpMenu /> or the account nav, then the theme switch.
  */
 export function TopBar({ children }: { children?: React.ReactNode }) {
   return (
@@ -15,6 +16,8 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
         </Link>
         <div className="flex items-center gap-2 text-sm text-slate sm:gap-5">
           {children}
+          {children && <TopBarDivider />}
+          <ThemeToggle />
         </div>
       </div>
     </header>
