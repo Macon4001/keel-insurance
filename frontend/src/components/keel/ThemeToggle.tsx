@@ -25,17 +25,16 @@ function applyTheme(theme: Theme) {
 }
 
 /**
- * Sun and moon button in the top bar. Choosing the theme the device already uses forgets the
- * choice, so the page goes back to following the device.
+ * Sun and moon button in the top bar. Light is the default: choosing dark is remembered, and
+ * choosing light again forgets it.
  */
 export function ThemeToggle() {
   const dark = useSyncExternalStore<boolean | null>(subscribe, isDark, unknown);
 
   function toggle() {
     const next: Theme = isDark() ? 'light' : 'dark';
-    const device: Theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     try {
-      if (next === device) localStorage.removeItem(THEME_KEY);
+      if (next === 'light') localStorage.removeItem(THEME_KEY);
       else localStorage.setItem(THEME_KEY, next);
     } catch {
       // Storage blocked: the switch still works for this visit.
