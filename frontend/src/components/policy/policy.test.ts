@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHECKOUT, TODAY } from '@/data/fixtures';
 import type { Payment, Policy, Quote } from '@/journey/types';
 import { firstName, greetingFor, policyActivity } from './activity';
-import { addMonths, calendarToday, coverProgress, nextPaymentDate, renewalDate } from './policy-dates';
+import { addMonths, coverProgress, nextPaymentDate, renewalDate } from './policy-dates';
 
 const policy: Policy = {
   reference: CHECKOUT.policyReference,
@@ -54,20 +54,6 @@ describe('coverProgress', () => {
 
   it('accepts full timestamps', () => {
     expect(coverProgress('2026-12-07', '2027-12-06', '2026-12-08T23:59:00Z').day).toBe(2);
-  });
-});
-
-describe('calendarToday', () => {
-  it("is the customer's own calendar date", () => {
-    expect(calendarToday('2026-12-07', new Date(2026, 11, 21, 9, 30))).toBe('2026-12-21');
-  });
-
-  it('uses the local date late in the evening, not the UTC one', () => {
-    expect(calendarToday('2026-12-07', new Date(2026, 11, 21, 23, 59))).toBe('2026-12-21');
-  });
-
-  it('never goes earlier than the floor', () => {
-    expect(calendarToday('2026-12-07', new Date(2026, 10, 30))).toBe('2026-12-07');
   });
 });
 

@@ -9,17 +9,15 @@ import { PolicyActionDialog, type PolicyAction } from '@/components/policy/Polic
 import { PolicyCard } from '@/components/policy/PolicyCard';
 import { firstName, greetingFor, policyActivity } from '@/components/policy/activity';
 import { TODAY } from '@/data/fixtures';
-import { calendarToday } from '@/components/policy/policy-dates';
 import { formatShortDate } from '@/lib/format';
 import { useStep } from '@/journey/useStep';
 
 export default function PolicyPage() {
   const { state, reachable } = useStep('policy');
   const [action, setAction] = useState<PolicyAction | null>(null);
-  // The greeting and the policy year follow the customer's own clock, so "Day 15 of 365" is counted
-  // to the real date. It never reads earlier than the demo's fixed today, when the story buys cover.
+  // The greeting follows the customer's own clock. The policy year counts from the same fixed TODAY
+  // as the quote and purchase, so a policy bought today reads "Day 1 of 365".
   const [greeting] = useState(() => greetingFor(new Date().getHours()));
-  const [today] = useState(() => calendarToday(TODAY));
   if (!reachable || !state.policy) return null;
 
   const { policy, answers, payment } = state;
@@ -30,7 +28,7 @@ export default function PolicyPage() {
   const name = firstName(answers.contactName);
   const business = answers.businessName.trim() || 'your business';
   const place = [answers.businessName.trim(), answers.town.trim()].filter(Boolean).join(', ') || 'Your business';
-  const started = policy.coverStart.slice(0, 10) <= today;
+  const started = policy.coverStart.slice(0, 10) <= TODAY;
 
   return (
     <>
@@ -39,7 +37,7 @@ export default function PolicyPage() {
         aside={
           <>
             <Documents open={setAction} />
-            <RecentActivity events={policyActivity(state, today)} />
+            <RecentActivity events={policyActivity(state, TODAY)} />
             <HelpCard />
           </>
         }
@@ -59,7 +57,7 @@ export default function PolicyPage() {
           </p>
         </Card>
 
-        <PolicyCard policy={policy} business={place} today={today} />
+        <PolicyCard policy={policy} business={place} today={TODAY} />
         <YourCover open={setAction} />
         <MakeAChange open={setAction} employees={answers.employees.trim()} address={address} />
       </StepLayout>

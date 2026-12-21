@@ -1,4 +1,4 @@
-import { Card, DocTile, TextButton } from '@/components/keel';
+import { Badge, Card, DocTile, TextButton } from '@/components/keel';
 import { CoveredIcon } from '@/components/keel/icons';
 import { COVER } from '@/data/fixtures';
 import { formatMoney } from '@/lib/format';
@@ -45,7 +45,13 @@ export function YourCover({ open }: { open: Open }) {
             )}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <strong className="text-[15px] font-semibold">{r.name}</strong>
-              <span className="text-[13px] text-slate tabular-nums">{r.detail}</span>
+              {r.covered ? (
+                <span className="text-[13px] text-slate tabular-nums">{r.detail}</span>
+              ) : (
+                <Badge variant="not-covered" className="self-start">
+                  {r.detail}
+                </Badge>
+              )}
             </span>
             <TextButton
               className={link}

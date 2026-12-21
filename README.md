@@ -46,8 +46,8 @@ desktop and mobile.
   3-digit security code. The checkout page lists both, with a button to fill each.
 - **Failures on demand:** Demo controls can make the next quote, recalculation or payment fail. The same works with
   `?fail=quote`, `?fail=recalc` or `?fail=payment` on any URL (comma-separate several).
-- **Dates:** the quote and purchase happen on a fixed "today" of 7 December 2026. The policy dashboard counts cover
-  days from the real date, never earlier than that.
+- **Dates:** the whole journey happens on a fixed "today" of 7 December 2026, so a new policy's dashboard reads
+  "Day 1 of 365".
 - **Dark mode:** the site opens in light mode. The sun and moon button in the top bar switches to dark, and the
   choice is remembered.
 - **Start over:** add `?reset=1` to any URL.

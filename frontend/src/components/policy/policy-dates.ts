@@ -9,17 +9,6 @@ function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((to - from) / DAY_MS);
 }
 
-/**
- * The customer's real calendar date, as YYYY-MM-DD on their own clock, but never earlier than
- * `floor`. The policy dashboard counts its days from this, while the quote keeps the demo's fixed
- * date: so a policy bought in the story on 7 Dec reads "Day 15" when opened on 21 Dec.
- */
-export function calendarToday(floor: string, now: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const local = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return local > floor ? local : floor;
-}
-
 export type CoverProgress = {
   /** Day 1 is the day cover starts. 0 before cover starts. */
   day: number;
