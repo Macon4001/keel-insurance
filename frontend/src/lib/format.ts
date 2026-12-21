@@ -14,6 +14,12 @@ export function formatMoney(pence: number): string {
   return pence % 100 === 0 ? wholePounds.format(pence / 100) : withPence.format(pence / 100);
 }
 
+/** A cover limit, short: 100000000 → "£1m", 1500000 → "£15,000". */
+export function formatLimit(pence: number): string {
+  const pounds = pence / 100;
+  return pounds >= 1_000_000 && pounds % 1_000_000 === 0 ? `£${pounds / 1_000_000}m` : formatMoney(pence);
+}
+
 const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const weekdayDate = new Intl.DateTimeFormat('en-GB', {
   weekday: 'long',
@@ -26,6 +32,13 @@ const weekdayDate = new Intl.DateTimeFormat('en-GB', {
 /** "2026-12-07" → "7 December 2026". */
 export function formatDate(iso: string): string {
   return longDate.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
+}
+
+const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** "2026-12-07" → "7 Dec 2026". */
+export function formatShortDate(iso: string): string {
+  return shortDate.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)).replace('Sept', 'Sep');
 }
 
 /** "2026-12-07" → "Monday 7 December 2026". */
