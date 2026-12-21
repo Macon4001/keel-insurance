@@ -9,8 +9,10 @@ import {
   deserializeJourney,
   isStepReachable,
   nextUnfinishedStep,
-  priceChangeExplanation,
   serializeJourney,
+  priceChangeReason,
+  quoteReference,
+  tradeLabel,
 } from './selectors';
 import { INITIAL_JOURNEY, type AnswersDraft, type Journey } from './types';
 
@@ -44,7 +46,7 @@ const quoted = run(
 const recalculated = run(
   quoted,
   { type: 'RECALC_REQUESTED', employeesRaw: '4', employees: 4 },
-  { type: 'RECALC_SUCCEEDED', quoteId: QID, version: 2, employees: 4, monthlyPence: 8200, previousMonthlyPence: 6500 },
+  { type: 'RECALC_SUCCEEDED', quoteId: QID, version: 2, employees: 4, monthlyPence: 8200, previousMonthlyPence: 6500, at: '2026-12-07T10:05:00.000Z' },
 );
 const accepted = run(recalculated, { type: 'ACCEPT', at: '2026-12-07T10:00:00Z' });
 
@@ -88,7 +90,7 @@ describe('Rule 1: enter once, reuse everywhere', () => {
     const rows = summary.flatMap((s) => s.rows);
     expect(rows).toContainEqual({ label: 'Business name', value: 'Willow Bakery' });
     expect(rows).toContainEqual({ label: 'Address', value: '24 Willow Lane, Bristol, BS1 4QA' });
-    expect(rows).toContainEqual({ label: 'Yearly turnover', value: '£180,000' });
+    expect(rows).toContainEqual({ label: 'Annual turnover', value: '£180,000' });
     // The corrected count flows through from the same source.
     expect(rows).toContainEqual({ label: 'Employees', value: '4' });
   });
@@ -143,7 +145,9 @@ describe('Rule 3: acceptance is tied to a version', () => {
       employees: 4,
       monthlyPence: 8200,
       previousMonthlyPence: 6500,
+      at: '2026-12-07T10:05:00.000Z',
     });
+    expect(repriced.quote?.updatedAt).toBe('2026-12-07T10:05:00.000Z');
     expect(checkoutBlockReason(repriced)).toBe('Accept your latest quote before you pay.');
     expect(canCheckout(reduce(repriced, { type: 'ACCEPT', at: 'x' }))).toBe(true);
   });
@@ -157,12 +161,6 @@ describe('Rule 3: acceptance is tied to a version', () => {
   it('clears acceptance when any answer is saved', () => {
     const changed = reduce(accepted, { type: 'SAVE_ANSWERS', values: { contactName: 'Sam Morgan' } });
     expect(changed.acceptance).toBeUndefined();
-  });
-
-  it('explains the price change', () => {
-    expect(priceChangeExplanation(recalculated)).toBe(
-      "Your price went up £17 because you now have 4 employees. Your cover hasn't changed.",
-    );
   });
 });
 
@@ -185,7 +183,7 @@ describe('Rule 4: a stale price blocks checkout', () => {
     const fixed = run(
       stale,
       { type: 'RECALC_REQUESTED', employeesRaw: '4', employees: 4 },
-      { type: 'RECALC_SUCCEEDED', quoteId: QID, version: 2, employees: 4, monthlyPence: 8200, previousMonthlyPence: 6500 },
+      { type: 'RECALC_SUCCEEDED', quoteId: QID, version: 2, employees: 4, monthlyPence: 8200, previousMonthlyPence: 6500, at: '2026-12-07T10:05:00.000Z' },
       { type: 'ACCEPT', at: 'x' },
     );
     expect(canCheckout(fixed)).toBe(true);
@@ -283,5 +281,68 @@ describe('Rule 7: leave and resume', () => {
     expect(deserializeJourney('{nope')).toBe(INITIAL_JOURNEY);
     expect(deserializeJourney(null)).toBe(INITIAL_JOURNEY);
     expect(reduce(accepted, { type: 'RESET' })).toBe(INITIAL_JOURNEY);
+  });
+});
+
+describe('tradeLabel', () => {
+  it('keeps the trade and drops the detail', () => {
+    expect(tradeLabel('Retail bakery selling bread, cakes and pastries')).toBe('Retail bakery');
+    expect(tradeLabel('café serving coffee and sandwiches')).toBe('Café');
+    expect(tradeLabel('Florist, weddings and events')).toBe('Florist');
+  });
+
+  it('keeps a short description whole', () => {
+    expect(tradeLabel('  Dog groomer ')).toBe('Dog groomer');
+    expect(tradeLabel('')).toBe('');
+  });
+});
+
+describe('quoteReference', () => {
+  it('is KQ, the year and four digits', () => {
+    expect(quoteReference('quote-3f2a9c1e-0b7d-4c55-9a1e-2b7c0d4e5f60')).toMatch(/^KQ-2026-\d{4}$/);
+  });
+
+  it('is the same every time for the same quote, and differs between quotes', () => {
+    const id = 'quote-3f2a9c1e-0b7d-4c55-9a1e-2b7c0d4e5f60';
+    expect(quoteReference(id)).toBe(quoteReference(id));
+    expect(quoteReference(id)).not.toBe(quoteReference('quote-11111111-2222-4333-8444-555555555555'));
+  });
+});
+
+describe('priceChangeReason', () => {
+  it('says how much the price went up, from what to what, and why', () => {
+    expect(priceChangeReason(recalculated)).toEqual({
+      headline: 'Up £17 from your last quote.',
+      detail:
+        "You changed employees from 2 to 4. More people at work means more chance of an accident, so public liability costs more. Your cover hasn't changed.",
+    });
+  });
+
+  it('says nothing before any change', () => {
+    expect(priceChangeReason(quoted)).toBeUndefined();
+  });
+});
+
+describe('the policy dashboard', () => {
+  it('opens only once a policy exists', () => {
+    expect(isStepReachable(accepted, 'policy')).toBe(false);
+    expect(isStepReachable(INITIAL_JOURNEY, 'policy')).toBe(false);
+    const withPolicy: Journey = {
+      ...accepted,
+      policy: {
+        reference: 'DEMO-WB-001',
+        status: 'active',
+        paymentId: 'pay_1',
+        quoteId: QID,
+        quoteVersion: 2,
+        employees: 4,
+        monthlyPence: 8200,
+        coverStart: '2026-12-07',
+        coverEnd: '2027-12-06',
+        issuedAt: '2026-12-07T10:00:00Z',
+      },
+    };
+    expect(isStepReachable(withPolicy, 'policy')).toBe(true);
+    expect(isStepReachable(withPolicy, 'confirmation')).toBe(true);
   });
 });
