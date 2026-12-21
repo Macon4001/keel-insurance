@@ -4,7 +4,7 @@ export { Button, ButtonLink, TextButton } from './Button';
 export { Card, NavyCard, Waves } from './Card';
 export { Checkbox } from './Checkbox';
 export { CoverCard } from './CoverCard';
-export { DemoFooter } from './DemoFooter';
+export { SiteFooter } from './SiteFooter';
 export { DocLink, DocTile } from './DocLink';
 export { Field, FieldError } from './Field';
 export { HelpCard } from './HelpCard';

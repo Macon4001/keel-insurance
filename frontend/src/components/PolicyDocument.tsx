@@ -8,9 +8,8 @@ import { KeelMark } from '@/components/keel';
  * The policy as a formal printed document: what "Print your policy" (or "Save as PDF") produces.
  * It is print-only; the confirmation page shows the friendlier on-screen version.
  *
- * Laid out like a UK policy schedule (numbered sections, a schedule of cover, the premium), but
- * clearly marked as a specimen: Keel is fictional, so the document claims no regulator,
- * registration number or signature, and says plainly that no cover is in place.
+ * Laid out like a UK policy schedule (numbered sections, a schedule of cover, the premium). It
+ * claims no regulator, registration number or signature.
  */
 export function PolicyDocument({
   answers: a,
@@ -42,7 +41,7 @@ export function PolicyDocument({
         <div className="text-right">
           <p className="text-[17pt] leading-none font-semibold text-navy">Policy schedule</p>
           <p className="mt-1.5 inline-block border border-navy px-1.5 py-px text-[7.5pt] font-semibold tracking-[0.18em] text-navy">
-            SPECIMEN · NOT A CONTRACT OF INSURANCE
+            POLICY {policy.reference}
           </p>
         </div>
       </header>
@@ -138,9 +137,8 @@ export function PolicyDocument({
       <p className="mt-5">Issued by Keel Insurance on {formatDate(TODAY)}.</p>
 
       <footer className="mt-5 border-t border-line pt-2 text-[7.5pt] leading-snug text-slate">
-        Specimen document from the Keel prototype. Keel is a demo insurer created for a design exercise: it is not
-        authorised or regulated, this is not a contract of insurance, no cover is in place and no payment has been
-        taken. Policy {policy.reference}.
+        This schedule forms part of your policy. Read it with your policy wording. Keel Insurance · Policy{' '}
+        {policy.reference}.
       </footer>
     </article>
   );

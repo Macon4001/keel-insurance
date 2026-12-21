@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { AccountNav } from './AccountNav';
-import { DemoFooter, HelpMenu, ProgressSaved, SecureCheckout, SingleColumn, TopBar, TopBarDivider, Waterline } from './keel';
+import { SiteFooter, HelpMenu, ProgressSaved, SecureCheckout, SingleColumn, TopBar, TopBarDivider, Waterline } from './keel';
 import { Card } from './keel/Card';
 import { chromeFor, type TopBarSlot } from './route-chrome';
 
@@ -69,7 +69,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
-      <DemoFooter />
+      <SiteFooter />
     </>
   );
 }
